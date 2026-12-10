@@ -1,19 +1,19 @@
-
-import os
 import io
 import requests
 import pandas as pd
 from prefect import flow, task, get_run_logger
+from prefect.blocks.system import Secret
 from sklearn.preprocessing import MinMaxScaler
 
 
 @task
 def ingest_data():
     logger = get_run_logger()
-    token = os.environ.get("GITHUB_TOKEN")
 
+    # Retrieve the private GitHub token from the Prefect Secret block.
+    token = Secret.load("github-token").get()
     if not token:
-        raise ValueError("GITHUB_TOKEN is not configured")
+        raise ValueError("The Prefect Secret block 'github-token' is empty")
 
     url = (
         "https://api.github.com/repos/"
@@ -73,17 +73,17 @@ def perform_eda(df):
     logger = get_run_logger()
 
     logger.info("Dataset summary statistics:")
-    logger.info("\n" + df.describe().to_string())
+    logger.info("\\n" + df.describe().to_string())
 
     logger.info("Claim status distribution:")
-    logger.info("\n" + df["Claim_Status"].value_counts().to_string())
+    logger.info("\\n" + df["Claim_Status"].value_counts().to_string())
 
     logger.info("Fraud label distribution:")
-    logger.info("\n" + df["Is_Fraud"].value_counts().to_string())
+    logger.info("\\n" + df["Is_Fraud"].value_counts().to_string())
 
     logger.info("Numeric feature correlations:")
     logger.info(
-        "\n" + df.select_dtypes(include="number").corr().round(3).to_string()
+        "\\n" + df.select_dtypes(include="number").corr().round(3).to_string()
     )
 
     logger.info("EDA completed successfully")
@@ -104,4 +104,3 @@ def healthcare_claims_pipeline():
 
 if __name__ == "__main__":
     healthcare_claims_pipeline()
-
