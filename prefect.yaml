@@ -1,0 +1,18 @@
+name: healthcare-claims-analytics
+prefect-version: 3.0.0
+
+pull:
+  - prefect.deployments.steps.git_clone:
+      repository: https://github.com/Amitk741-bot/data-engineering-assignment.git
+      branch: main
+      access_token: "{{ prefect.blocks.secret.github-token }}"
+
+deployments:
+  - name: healthcare-claims-pipeline
+    entrypoint: healthcare_claims_pipeline.py:healthcare_claims_pipeline
+    work_pool:
+      name: healthcare-claims-pool
+    schedules:
+      - interval: 120
+        timezone: Asia/Kolkata
+        active: true
