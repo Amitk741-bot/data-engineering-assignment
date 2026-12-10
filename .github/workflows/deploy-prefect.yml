@@ -1,0 +1,26 @@
+name: Deploy Healthcare Claims Pipeline
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - healthcare_claims_pipeline.py
+      - prefect.yaml
+      - .github/workflows/deploy-prefect.yml
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --upgrade pip
+      - run: pip install 'prefect>=3,<4' pandas numpy scikit-learn requests
+      - name: Register Prefect deployment
+        run: prefect deploy --all
+        env:
+          PREFECT_API_KEY: ${{ secrets.PREFECT_API_KEY }}
+          PREFECT_API_URL: ${{ secrets.PREFECT_API_URL }}
